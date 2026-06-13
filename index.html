@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outline Builder | UniResearch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Merriweather', 'serif'] },
+                    colors: {
+                        brand: { 50: '#f0f9ff', 100: '#e0f2fe', 500: '#0ea5e9', 600: '#0284c7', 800: '#075985', 900: '#0c4a6e' },
+                        accent: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 900: '#064e3b' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Stepper Styles */
+        .step-item.active .step-circle { background-color: #0284c7; color: white; border-color: #0284c7; }
+        .step-item.active .step-title { color: #0284c7; font-weight: 700; }
+        .step-item.completed .step-circle { background-color: #f0f9ff; color: #0284c7; border-color: #0284c7; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 font-sans flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-md">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <span class="font-serif font-black text-xl text-slate-900 tracking-tight">Uni<span class="text-brand-600">Research</span></span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-slate-500 hover:text-brand-600 font-medium transition text-sm">Trang chủ</a>
+                    <a href="#" class="text-slate-500 hover:text-brand-600 font-medium transition text-sm">CSDL & Thư viện</a>
+                    <a href="#" class="text-brand-600 font-bold border-b-2 border-brand-600 pb-1 transition text-sm">Outline Builder</a>
+                    <a href="#" class="text-slate-500 hover:text-brand-600 font-medium transition text-sm">Cộng đồng</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-semibold transition border border-slate-200 flex items-center gap-2">
+                        <i class="fa-regular fa-folder-open"></i> Bản nháp của tôi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Workspace Header -->
+    <div class="bg-slate-900 text-white pt-10 pb-20 relative">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/graphy.png')]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-6">
+                <div>
+                    <h1 class="text-3xl font-serif font-bold mb-2">Trợ lý Xây dựng Đề cương</h1>
+                    <p class="text-slate-400">Từng bước phác thảo ý tưởng thành một khung nghiên cứu chuẩn mực.</p>
+                </div>
+                
+                <!-- Method Toggle -->
+                <div class="bg-slate-800 p-1.5 rounded-xl inline-flex border border-slate-700 shadow-inner">
+                    <button onclick="switchMode('quant')" id="btn-quant" class="px-6 py-2 rounded-lg text-sm font-bold bg-brand-600 text-white shadow-sm transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie"></i> Định Lượng
+                    </button>
+                    <button onclick="switchMode('qual')" id="btn-qual" class="px-6 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-comments"></i> Định Tính
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 flex-grow mb-12">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 flex flex-col md:flex-row overflow-hidden min-h-[600px]">
+            
+            <!-- Sidebar Stepper -->
+            <div class="w-full md:w-1/3 lg:w-1/4 bg-slate-50 border-r border-slate-200 p-6">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">Tiến trình thực hiện</h3>
+                
+                <div class="relative pl-3" id="stepper-container">
+                    <!-- Vertical Line -->
+                    <div class="absolute left-6 top-4 bottom-8 w-0.5 bg-slate-200 z-0"></div>
+                    
+                    <!-- Steps will be injected by JS -->
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="w-full md:w-2/3 lg:w-3/4 flex flex-col bg-white">
+                
+                <!-- Header of the Step -->
+                <div class="p-8 border-b border-slate-100 flex justify-between items-start">
+                    <div>
+                        <span id="step-badge" class="inline-block bg-brand-100 text-brand-700 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">Bước 1</span>
+                        <h2 id="step-title" class="text-2xl font-bold text-slate-800 mb-2">Tên đề tài & Tính cấp thiết</h2>
+                        <p id="step-desc" class="text-slate-600 text-sm">Xác định rõ ràng vấn đề bạn muốn giải quyết và tại sao nó lại quan trọng.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="text-slate-400 hover:text-slate-600 p-2" title="Lưu nháp"><i class="fa-regular fa-floppy-disk text-xl"></i></button>
+                        <span class="text-xs text-emerald-600 font-semibold flex items-center gap-1 opacity-0 transition-opacity" id="save-indicator"><i class="fa-solid fa-check"></i> Đã tự động lưu</span>
+                    </div>
+                </div>
+
+                <!-- Scrollable Work Area -->
+                <div class="p-8 flex-grow overflow-y-auto bg-slate-50/50 fade-in" id="work-area">
+                    
+                    <!-- Guide / Tip Box -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6">
+                        <h4 class="font-bold text-amber-800 flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> Hướng dẫn viết (Tip)
+                        </h4>
+                        <p id="step-hint" class="text-sm text-amber-900/80 leading-relaxed">
+                            Tên đề tài cần ngắn gọn, thể hiện rõ biến độc lập, biến phụ thuộc và đối tượng/phạm vi nghiên cứu.
+                        </p>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Bản nháp của bạn:</label>
+                        <textarea id="user-input" rows="8" class="w-full p-4 border border-slate-300 rounded-xl focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500 outline-none resize-y text-slate-700 leading-relaxed shadow-sm transition" placeholder="Gõ ý tưởng của bạn vào đây..."></textarea>
+                    </div>
+
+                    <!-- Example Box -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3 cursor-pointer" onclick="document.getElementById('example-content').classList.toggle('hidden')">
+                            <h4 class="font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-book-open text-brand-500"></i> Xem ví dụ mẫu tham khảo
+                            </h4>
+                            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+                        </div>
+                        <div id="example-content" class="text-sm text-slate-600 bg-slate-50 p-4 rounded-lg border border-slate-100 leading-relaxed font-mono">
+                            <strong class="text-slate-800">Tên đề tài:</strong> Tác động của Trí tuệ nhân tạo (AI) đến hiệu suất học tập của sinh viên khối ngành Kinh tế tại TP.HCM.<br><br>
+                            <strong class="text-slate-800">Tính cấp thiết:</strong> Sự bùng nổ của ChatGPT... Tuy nhiên, chưa có nhiều nghiên cứu định lượng đo lường tác động cụ thể của AI đến hiệu suất học tập tại Việt Nam. Do đó...
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer Navigation -->
+                <div class="p-6 border-t border-slate-100 bg-white flex justify-between items-center">
+                    <button id="btn-prev" onclick="prevStep()" class="px-6 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition invisible">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Quay lại
+                    </button>
+                    
+                    <div id="progress-text" class="text-sm font-medium text-slate-400">
+                        Bước 1 / 4
+                    </div>
+
+                    <button id="btn-next" onclick="nextStep()" class="px-6 py-2.5 rounded-xl font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-md transition flex items-center">
+                        Tiếp theo <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                    
+                    <button id="btn-export" class="hidden px-6 py-2.5 rounded-xl font-bold bg-accent-600 text-white hover:bg-accent-700 shadow-md transition flex items-center">
+                        <i class="fa-solid fa-file-word mr-2"></i> Xuất ra file Word
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const outlineData = {
+            quant: [
+                {
+                    title: "Tên đề tài & Vấn đề",
+                    desc: "Xác định rõ ràng tên đề tài, mục tiêu và tính cấp thiết của nghiên cứu.",
+                    hint: "Tên đề tài định lượng thường có cấu trúc: <strong>[Tác động/Mối quan hệ] của [Biến Độc Lập] đến [Biến Phụ Thuộc] tại [Phạm vi]</strong>.<br>Mục tiêu nghiên cứu phải dùng động từ đo lường được (Ví dụ: Đánh giá mức độ tác động..., Đo lường...).",
+                    placeholder: "- Tên đề tài dự kiến:\n- Mục tiêu tổng quát:\n- Tính cấp thiết (Tại sao phải làm đề tài này?):",
+                    example: "<strong class='text-slate-800'>Tên đề tài:</strong> Tác động của các yếu tố Marketing rải rác đến quyết định mua hàng trên TikTok Shop của Gen Z.<br><br><strong class='text-slate-800'>Mục tiêu:</strong><br>1. Xác định các yếu tố marketing ảnh hưởng.<br>2. Đo lường mức độ tác động của từng yếu tố.<br>3. Đề xuất hàm ý quản trị."
+                },
+                {
+                    title: "Mô hình & Giả thuyết",
+                    desc: "Thiết lập khung khái niệm và đưa ra các giả thuyết (Hypotheses) cần kiểm định.",
+                    hint: "Liệt kê rõ các biến. Giả thuyết (H) là một câu khẳng định về mối quan hệ giữa biến độc lập và phụ thuộc. Thường dựa trên các nền tảng lý thuyết như TAM, TPB, UTAUT...",
+                    placeholder: "- Nền tảng lý thuyết sử dụng:\n- Biến độc lập (X1, X2...):\n- Biến phụ thuộc (Y):\n- Các giả thuyết (H1, H2...):",
+                    example: "<strong class='text-slate-800'>Lý thuyết áp dụng:</strong> Thuyết hành vi có kế hoạch (TPB).<br><br><strong class='text-slate-800'>Biến độc lập:</strong> Nhận thức sự hữu ích (PU), Nhận thức tính dễ sử dụng (PEOU).<br><strong class='text-slate-800'>Biến phụ thuộc:</strong> Ý định sử dụng (INT).<br><br><strong class='text-slate-800'>Giả thuyết:</strong><br>H1: PU tác động cùng chiều (+) đến INT.<br>H2: PEOU tác động cùng chiều (+) đến INT."
+                },
+                {
+                    title: "Thiết kế Thang đo (Khảo sát)",
+                    desc: "Xác định cách thức thu thập số liệu và cấu trúc bảng câu hỏi.",
+                    hint: "Nghiên cứu định lượng thường dùng <strong>thang đo Likert 5 hoặc 7 mức độ</strong> (1: Hoàn toàn không đồng ý -> 5: Hoàn toàn đồng ý). Ghi rõ nguồn gốc thang đo được kế thừa từ tác giả nào.",
+                    placeholder: "- Đối tượng khảo sát & Cỡ mẫu dự kiến:\n- Phương pháp lấy mẫu (Thuận tiện, ngẫu nhiên...):\n- Nguồn thang đo (Kế thừa từ ai?):",
+                    example: "<strong class='text-slate-800'>Đối tượng:</strong> Sinh viên ĐH Kinh tế TP.HCM.<br><strong class='text-slate-800'>Cỡ mẫu (N):</strong> Tối thiểu 250 mẫu (Dựa trên công thức N = 50 + 8m).<br><strong class='text-slate-800'>Lấy mẫu:</strong> Phi xác suất thuận tiện qua Google Form.<br><strong class='text-slate-800'>Thang đo:</strong> Kế thừa thang đo Nhận thức sự hữu ích (PU) của Davis (1989) gồm 4 câu hỏi Likert 5 điểm."
+                },
+                {
+                    title: "Phương pháp Phân tích",
+                    desc: "Chỉ định các công cụ và kiểm định thống kê sẽ áp dụng.",
+                    hint: "Trình bày các bước phân tích dữ liệu trên phần mềm (SPSS, AMOS, SmartPLS). Nêu rõ các chỉ số kỳ vọng (Ví dụ: Cronbach's Alpha > 0.6).",
+                    placeholder: "- Phần mềm sử dụng:\n- Các bước kiểm định dự kiến (Cronbach's Alpha, EFA, Hồi quy...):",
+                    example: "<strong class='text-slate-800'>Phần mềm:</strong> SPSS 26.0<br><strong class='text-slate-800'>Quy trình phân tích:</strong><br>1. Thống kê mô tả đặc điểm mẫu.<br>2. Kiểm định độ tin cậy thang đo (Cronbach's Alpha > 0.7).<br>3. Phân tích nhân tố khám phá (EFA).<br>4. Phân tích tương quan Pearson.<br>5. Hồi quy tuyến tính bội để kiểm định giả thuyết."
+                }
+            ],
+            qual: [
+                {
+                    title: "Vấn đề & Câu hỏi NC",
+                    desc: "Tập trung vào câu hỏi nghiên cứu mang tính khám phá (Tại sao, Như thế nào).",
+                    hint: "Nghiên cứu định tính không dùng Giả thuyết (H) mà dùng <strong>Câu hỏi nghiên cứu (Research Questions)</strong>. Tên đề tài thường bắt đầu bằng: Khám phá, Tìm hiểu, Đánh giá thực trạng...",
+                    placeholder: "- Tên đề tài định tính:\n- Câu hỏi nghiên cứu chính (RQ1, RQ2...):",
+                    example: "<strong class='text-slate-800'>Tên đề tài:</strong> Khám phá rào cản tâm lý khi chuyển đổi số của giáo viên lớn tuổi tại các trường THPT nông thôn.<br><br><strong class='text-slate-800'>Câu hỏi nghiên cứu:</strong><br>RQ1: Những khó khăn lớn nhất mà giáo viên gặp phải là gì?<br>RQ2: Tại sao họ lại có tâm lý kháng cự với công nghệ mới?"
+                },
+                {
+                    title: "Khung lý thuyết & Bối cảnh",
+                    desc: "Xây dựng lăng kính lý thuyết để soi chiếu vấn đề nghiên cứu.",
+                    hint: "Xác định rõ khái niệm cốt lõi. Nêu bối cảnh (Context) vì nghiên cứu định tính gắn chặt với bối cảnh cụ thể (một nhóm người, một địa phương, một tổ chức).",
+                    placeholder: "- Các khái niệm cốt lõi:\n- Bối cảnh nghiên cứu (Ở đâu, với ai, tại sao chọn bối cảnh này?):",
+                    example: "<strong class='text-slate-800'>Khái niệm:</strong> Rào cản công nghệ, Tâm lý kháng cự sự thay đổi (Resistance to change).<br><strong class='text-slate-800'>Bối cảnh:</strong> Chọn 3 trường THPT tại huyện X, tỉnh Y. Lý do: Đây là vùng đang bị ép tiến độ chuyển đổi số nhưng thiếu cơ sở vật chất, giáo viên đa phần trên 50 tuổi."
+                },
+                {
+                    title: "Kịch bản Phỏng vấn sâu",
+                    desc: "Thiết kế phương pháp thu thập dữ liệu (Phỏng vấn sâu, Thảo luận nhóm).",
+                    hint: "Chuẩn bị <strong>Dàn ý phỏng vấn bán cấu trúc (Semi-structured interview guide)</strong>. Dùng câu hỏi mở (Open-ended questions). Không hỏi câu Có/Không.",
+                    placeholder: "- Phương pháp thu thập (Phỏng vấn sâu, Focus Group...):\n- Số lượng mẫu dự kiến (Khi nào đạt điểm bão hòa?):\n- Dàn ý câu hỏi chính:",
+                    example: "<strong class='text-slate-800'>Phương pháp:</strong> Phỏng vấn sâu bán cấu trúc (In-depth Interview) khoảng 45-60 phút/người.<br><strong class='text-slate-800'>Mẫu:</strong> Dự kiến 10-15 giáo viên (Dừng lại khi đạt điểm bão hòa dữ liệu - data saturation).<br><strong class='text-slate-800'>Câu hỏi mở đầu:</strong> Thầy/Cô có thể chia sẻ cảm nhận lần đầu tiên khi trường áp dụng phần mềm điểm danh mới không?"
+                },
+                {
+                    title: "Chiến lược Phân tích",
+                    desc: "Cách bạn xử lý dữ liệu văn bản/âm thanh để tìm ra ý nghĩa.",
+                    hint: "Dữ liệu định tính là chữ/âm thanh, không phải số. Bạn cần gỡ băng (transcript), mã hóa (Coding) và tìm ra Chủ đề (Themes). Phần mềm hỗ trợ: NVivo, MAXQDA.",
+                    placeholder: "- Cách thức xử lý dữ liệu (Gỡ băng...):\n- Phương pháp phân tích (Thematic Analysis, Grounded Theory...):",
+                    example: "<strong class='text-slate-800'>Xử lý dữ liệu:</strong> Ghi âm phỏng vấn (có xin phép), sau đó gỡ băng (transcribe) thành văn bản Word.<br><strong class='text-slate-800'>Phân tích:</strong> Sử dụng Phân tích theo chủ đề (Thematic Analysis) với 6 bước của Braun & Clarke. Dùng phần mềm NVivo 12 để tạo Node và nhóm các Codes thành 3 Themes chính."
+                }
+            ]
+        };
+
+        let currentMode = 'quant';
+        let currentStep = 0;
+        let userDrafts = { quant: ['', '', '', ''], qual: ['', '', '', ''] }; // Store user inputs
+
+        function init() {
+            renderSidebar();
+            renderContent();
+            
+            // Setup auto-save simulation
+            const textarea = document.getElementById('user-input');
+            let timeout = null;
+            textarea.addEventListener('input', (e) => {
+                const indicator = document.getElementById('save-indicator');
+                indicator.style.opacity = '0';
+                
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    userDrafts[currentMode][currentStep] = e.target.value;
+                    indicator.style.opacity = '1';
+                }, 1000);
+            });
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            currentStep = 0; // Reset to step 1
+            
+            // Update Toggle UI
+            const btnQuant = document.getElementById('btn-quant');
+            const btnQual = document.getElementById('btn-qual');
+            
+            if (mode === 'quant') {
+                btnQuant.className = "px-6 py-2 rounded-lg text-sm font-bold bg-brand-600 text-white shadow-sm transition-all flex items-center gap-2";
+                btnQual.className = "px-6 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2";
+            } else {
+                btnQual.className = "px-6 py-2 rounded-lg text-sm font-bold bg-accent-600 text-white shadow-sm transition-all flex items-center gap-2";
+                btnQuant.className = "px-6 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2";
+            }
+
+            renderSidebar();
+            renderContent();
+            
+            // Re-trigger animation
+            const workArea = document.getElementById('work-area');
+            workArea.classList.remove('fade-in');
+            void workArea.offsetWidth; // trigger reflow
+            workArea.classList.add('fade-in');
+        }
+
+        function renderSidebar() {
+            const container = document.getElementById('stepper-container');
+            const stepsData = outlineData[currentMode];
+            let html = '';
+            const themeColor = currentMode === 'quant' ? 'brand' : 'accent';
+            const hexColor = currentMode === 'quant' ? '#0284c7' : '#059669'; // brand-600 vs accent-600
+            const bgLightHex = currentMode === 'quant' ? '#f0f9ff' : '#ecfdf5'; // brand-50 vs accent-50
+
+            stepsData.forEach((step, index) => {
+                let statusClass = '';
+                let circleStyle = '';
+                let titleColor = 'text-slate-500';
+
+                if (index === currentStep) {
+                    statusClass = 'active';
+                    circleStyle = `background-color: ${hexColor}; color: white; border-color: ${hexColor};`;
+                    titleColor = `text-${themeColor}-600 font-bold`;
+                } else if (index < currentStep) {
+                    statusClass = 'completed';
+                    circleStyle = `background-color: ${bgLightHex}; color: ${hexColor}; border-color: ${hexColor};`;
+                } else {
+                    circleStyle = `background-color: white; color: #94a3b8; border-color: #e2e8f0;`;
+                }
+
+                html += `
+                    <div class="relative flex items-center gap-4 mb-10 group cursor-pointer z-10" onclick="goToStep(${index})">
+                        <div class="step-circle w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold text-sm bg-white shadow-sm transition-colors duration-300" style="${circleStyle}">
+                            ${index < currentStep ? '<i class="fa-solid fa-check"></i>' : index + 1}
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wide mb-0.5">Bước ${index + 1}</p>
+                            <h4 class="step-title text-sm transition-colors duration-300 ${titleColor}">${step.title}</h4>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Adjust vertical line
+            html += `<div class="absolute left-[15px] top-4 bottom-8 w-0.5 bg-slate-200 z-0"></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderContent() {
+            const data = outlineData[currentMode][currentStep];
+            const totalSteps = outlineData[currentMode].length;
+            const themeColor = currentMode === 'quant' ? 'brand' : 'accent';
+            
+            // Update Texts
+            document.getElementById('step-badge').innerText = `Bước ${currentStep + 1}`;
+            document.getElementById('step-badge').className = `inline-block bg-${themeColor}-100 text-${themeColor}-700 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide`;
+            
+            document.getElementById('step-title').innerText = data.title;
+            document.getElementById('step-desc').innerText = data.desc;
+            document.getElementById('step-hint').innerHTML = data.hint;
+            
+            const textarea = document.getElementById('user-input');
+            textarea.placeholder = data.placeholder;
+            textarea.value = userDrafts[currentMode][currentStep] || '';
+            textarea.className = `w-full p-4 border border-slate-300 rounded-xl focus:ring-4 focus:ring-${themeColor}-500/20 focus:border-${themeColor}-500 outline-none resize-y text-slate-700 leading-relaxed shadow-sm transition`;
+
+            document.getElementById('example-content').innerHTML = data.example;
+            document.getElementById('example-content').classList.add('hidden'); // collapse by default on step change
+            
+            document.getElementById('save-indicator').style.opacity = '0';
+
+            // Update Navigation Buttons
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnExport = document.getElementById('btn-export');
+            
+            document.getElementById('progress-text').innerText = `Bước ${currentStep + 1} / ${totalSteps}`;
+
+            if (currentStep === 0) {
+                btnPrev.classList.add('invisible');
+            } else {
+                btnPrev.classList.remove('invisible');
+            }
+
+            if (currentStep === totalSteps - 1) {
+                btnNext.classList.add('hidden');
+                btnExport.classList.remove('hidden');
+                btnExport.className = `px-6 py-2.5 rounded-xl font-bold bg-${themeColor}-600 text-white hover:bg-${themeColor}-700 shadow-md transition flex items-center`;
+            } else {
+                btnNext.classList.remove('hidden');
+                btnExport.classList.add('hidden');
+                btnNext.className = `px-6 py-2.5 rounded-xl font-bold bg-${themeColor}-600 text-white hover:bg-${themeColor}-700 shadow-md transition flex items-center`;
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < outlineData[currentMode].length - 1) {
+                currentStep++;
+                renderSidebar();
+                renderContent();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderSidebar();
+                renderContent();
+            }
+        }
+
+        function goToStep(index) {
+            currentStep = index;
+            renderSidebar();
+            renderContent();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
